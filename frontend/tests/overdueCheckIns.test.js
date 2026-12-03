@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test'
 import { inferNextUpdate } from '../src/pages/mtss/utils/teacherMappingHelpers.js'
 import * as updates from '../src/pages/mtss/utils/studentUpdateUtils.js'
+import { getCrewRosterSummary } from "../src/pages/mtss/utils/crewRosterSummary.js"
+
 
 const startDate = new Date(2026, 10, 16, 10).toISOString()
 const novemberAtTen = (day) => new Date(2026, 10, day, 10).toISOString()
@@ -41,4 +43,29 @@ test('uses the selected subject assignment and surfaces it in the grouped row', 
   const expected = { dateLabel: '02 Dec 2026', subjectLabel: 'English', isOverdue: true }
   expect(updates.getStudentNextUpdateDisplay(englishRow, today)).toEqual(expected)
   expect(updates.getGroupedStudentNextUpdateDisplay([math, englishRow], today)).toEqual(expected)
+})
+
+test('does not borrow the student summary date for an unscheduled assignment', () => {
+  const row = {
+    statusKey: 'active',
+    nextUpdate: overdueDate,
+    assignmentOptions: [{ assignmentId: 'english', statusKey: 'active' }],
+  }
+  expect(updates.getStudentNextUpdateDisplay(row, today)).toEqual({
+    dateLabel: 'Not scheduled', subjectLabel: null, isOverdue: false,
+  })
+})
+
+test('compact next action does not mark a paused plan overdue', () => {
+  const assignment = {
+    statusKey: 'paused', mentor: 'A teacher', mode: 'qualitative',
+    nextUpdate: '2021-01-08T12:00:00Z', checkIns: [{ date: '2021-01-01T12:00:00Z' }],
+  }
+  expect(getCrewRosterSummary(assignment).nextActionLabel).toBe('Plan paused')
+  expect(getCrewRosterSummary(assignment).nextActionTone).toBe('neutral')
+})
+
+test('recognizes the legacy frequency field and ignores unsupported custom weekdays', () => {
+  expect(inferNextUpdate({ startDate, monitorFrequency: 'Bi-weekly' })).toBe(novemberAtTen(30))
+  expect(inferNextUpdate({ startDate, monitoringFrequency: 'Custom', customFrequencyDays: ['Saturday'] })).toBe('Awaiting update')
 })

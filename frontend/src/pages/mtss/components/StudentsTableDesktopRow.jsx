@@ -146,6 +146,9 @@ const StudentsTableDesktopRow = memo(
             const summary = getCrewRosterSummary(primarySupport || primaryStudent);
             const checkIn = isGrouped ? groupedNextUpdate : nextUpdateDisplay;
             const actionLabel = checkIn.isOverdue ? "Check-in overdue" : summary.nextActionLabel;
+            const actionDetail = checkIn.isOverdue
+                ? [isGrouped && checkIn.subjectLabel, checkIn.dateLabel, statusLabel].filter(Boolean).join(" · ")
+                : statusLabel;
             const nextActionTone = checkIn.isOverdue ? "danger" : summary.nextActionTone;
             const actionTone = nextActionTone === "danger"
                 ? "text-rose-600 dark:text-rose-300"
@@ -191,7 +194,7 @@ const StudentsTableDesktopRow = memo(
                     </td>
                     <td className="w-[17%] py-4 pr-4">
                         <p className={`text-xs font-bold ${actionTone}`}>{actionLabel}</p>
-                        <p className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500">{checkIn.isOverdue ? `${checkIn.dateLabel} · ${statusLabel}` : statusLabel}</p>
+                        <p className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500">{actionDetail}</p>
                     </td>
                     <td className="w-[14%] py-4 pr-4">
                         <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -353,7 +356,7 @@ const StudentsTableDesktopRow = memo(
                         <StudentUpdateValue
                             dateLabel={groupedNextUpdate.dateLabel}
                             isOverdue={groupedNextUpdate.isOverdue}
-                            subjectLabel={`${supportRows.length} subjects`}
+                            subjectLabel={groupedNextUpdate.isOverdue ? groupedNextUpdate.subjectLabel : `${supportRows.length} subjects`}
                             emptyLabel="Not scheduled"
                         />
                     ) : (

@@ -109,7 +109,7 @@ export const getStudentNextUpdateDisplay = (student = {}, now = new Date()) => {
     const options = Array.isArray(student.assignmentOptions) ? student.assignmentOptions : [];
     const assignment = options.find((option) => student.assignmentId && option?.assignmentId === student.assignmentId)
         || options[0];
-    const nextUpdate = assignment?.nextUpdate || student.nextUpdate;
+    const nextUpdate = assignment ? assignment.nextUpdate : student.nextUpdate;
     const status = assignment?.statusKey || assignment?.status || student.statusKey || student.status;
     const dueTime = toTimestamp(nextUpdate);
     const today = new Date(now);

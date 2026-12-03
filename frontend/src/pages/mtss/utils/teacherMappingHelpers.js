@@ -63,14 +63,15 @@ export const inferNextUpdate = (assignment) => {
     if (!Number.isFinite(sourceTime)) return "Awaiting update";
 
     const date = new Date(sourceTime);
-    if (assignment.monitoringFrequency === "Custom") {
-        const days = (assignment.customFrequencyDays || []).map((day) => WEEKDAYS.indexOf(day)).filter((day) => day >= 0);
+    const frequency = assignment.monitoringFrequency || assignment.monitorFrequency;
+    if (frequency === "Custom") {
+        const days = (assignment.customFrequencyDays || []).map((day) => WEEKDAYS.indexOf(day)).filter((day) => day >= 1 && day <= 5);
         if (!days.length) return "Awaiting update";
         const offset = Math.min(...days.map((day) => (day + 7 - date.getDay()) % 7 || 7));
         date.setDate(date.getDate() + offset);
     } else {
         // Older plans without a frequency used the weekly schedule.
-        date.setDate(date.getDate() + (CHECK_IN_INTERVAL_DAYS[assignment.monitoringFrequency] || 7));
+        date.setDate(date.getDate() + (CHECK_IN_INTERVAL_DAYS[frequency] || 7));
     }
     return date.toISOString();
 };

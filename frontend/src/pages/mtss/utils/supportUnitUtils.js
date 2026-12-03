@@ -192,7 +192,7 @@ export const buildStudentSupportUnit = (student = {}, assignment = {}, index = 0
         tier: intervention.tier,
         progress: scopedPairingAssignment.statusLabel || student.progress,
         mentor: owner,
-        nextUpdate: scopedPairingAssignment.nextUpdate || student.nextUpdate,
+        nextUpdate: scopedPairingAssignment.nextUpdate,
         lastUpdate: scopedPairingAssignment.lastUpdateAt
             ? {
                 at: scopedPairingAssignment.lastUpdateAt,

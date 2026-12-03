@@ -158,6 +158,9 @@ const StudentsTableMobileCard = memo(
             const summary = getCrewRosterSummary(primarySupport || primaryStudent);
             const checkIn = isGrouped ? groupedNextUpdate : nextUpdateDisplay;
             const actionLabel = checkIn.isOverdue ? "Check-in overdue" : summary.nextActionLabel;
+            const actionDetail = checkIn.isOverdue
+                ? [isGrouped && checkIn.subjectLabel, checkIn.dateLabel, statusLabel].filter(Boolean).join(" · ")
+                : statusLabel;
             const nextActionTone = checkIn.isOverdue ? "danger" : summary.nextActionTone;
 
             return (
@@ -204,7 +207,7 @@ const StudentsTableMobileCard = memo(
                             <div className="rounded-xl border border-slate-100 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
                                 <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Next action</p>
                                 <p className={`mt-1 truncate text-xs font-bold ${nextActionTone === "danger" ? "text-rose-600 dark:text-rose-300" : nextActionTone === "warning" ? "text-amber-600 dark:text-amber-300" : "text-slate-700 dark:text-slate-200"}`}>{actionLabel}</p>
-                                <p className="text-[10px] text-slate-500 dark:text-slate-400">{checkIn.isOverdue ? `${checkIn.dateLabel} · ${statusLabel}` : statusLabel}</p>
+                                <p className="text-[10px] text-slate-500 dark:text-slate-400">{actionDetail}</p>
                             </div>
                         </div>
                         {showActions && actionButtons.length > 0 && (
@@ -308,7 +311,7 @@ const StudentsTableMobileCard = memo(
                                 <StudentUpdateValue
                                     dateLabel={groupedNextUpdate.dateLabel}
                                     isOverdue={groupedNextUpdate.isOverdue}
-                                    subjectLabel={`${supportRows.length} subjects`}
+                                    subjectLabel={groupedNextUpdate.isOverdue ? groupedNextUpdate.subjectLabel : `${supportRows.length} subjects`}
                                     emptyLabel="Not scheduled"
                                     compact
                                 />

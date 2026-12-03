@@ -76,6 +76,8 @@ export const getCrewRosterSummary = (assignment = {}) => {
     let nextActionTone = "neutral";
     if (["closed", "completed"].includes(status)) {
         nextActionLabel = status === "closed" ? "Plan closed" : "Plan completed";
+    } else if (status === "paused") {
+        nextActionLabel = "Plan paused";
     } else if (!mentor || /unassigned/i.test(mentor)) {
         nextActionLabel = "Assign mentor";
         nextActionTone = "warning";
@@ -88,7 +90,7 @@ export const getCrewRosterSummary = (assignment = {}) => {
     } else if (!latestCheckIn) {
         nextActionLabel = "Log first check-in";
         nextActionTone = "warning";
-    } else {
+    } else if (status === "active") {
         const dueDate = toStartOfDay(assignment.nextUpdate);
         const today = toStartOfDay(new Date());
         if (dueDate && today) {
