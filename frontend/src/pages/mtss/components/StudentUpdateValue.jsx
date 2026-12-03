@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-const StudentUpdateValue = memo(({ dateLabel, subjectLabel, emptyLabel, compact = false }) => {
+const StudentUpdateValue = memo(({ dateLabel, subjectLabel, emptyLabel, isOverdue = false, compact = false }) => {
     const hasDate = Boolean(dateLabel);
     const displayDate = hasDate ? dateLabel : emptyLabel;
     const dateSizeClass = compact ? "text-[10px]" : "text-[12px]";
@@ -15,6 +15,11 @@ const StudentUpdateValue = memo(({ dateLabel, subjectLabel, emptyLabel, compact 
             >
                 {displayDate}
             </p>
+            {isOverdue && (
+                <p className={`${subjectSizeClass} font-semibold text-rose-700 dark:text-rose-300 mt-0.5`}>
+                    Check-in overdue
+                </p>
+            )}
             {subjectLabel ? (
                 <p
                     className={`${subjectSizeClass} text-indigo-500 dark:text-indigo-400 font-medium truncate mt-0.5`}

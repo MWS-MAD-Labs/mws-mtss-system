@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from "react";
 import { ChevronDown, FilePenLine, TrendingUp, User } from "lucide-react";
 import { ensureStudentInterventions } from "../utils/interventionUtils";
 import { resolveProgressAssignmentForStudent } from "../utils/editPlanAccess";
-import { getStudentLastUpdateDisplay, getStudentNextUpdateDisplay } from "../utils/studentUpdateUtils";
+import { getGroupedStudentNextUpdateDisplay, getStudentLastUpdateDisplay, getStudentNextUpdateDisplay } from "../utils/studentUpdateUtils";
 import InterventionChips, { getAccentColor, getMaxTierCode } from "./InterventionChips";
 import StudentUpdateValue from "./StudentUpdateValue";
 import { formatCrewRosterSupportLabel, getCrewRosterSummary } from "../utils/crewRosterSummary";
@@ -82,7 +82,7 @@ const StudentsTableMobileCard = memo(
             [supportRows],
         );
         const groupedNextUpdate = useMemo(
-            () => getFirstDateLabel(supportRows, getStudentNextUpdateDisplay),
+            () => getGroupedStudentNextUpdateDisplay(supportRows),
             [supportRows],
         );
         const subjectSummary = useMemo(() => getSubjectSummary(supportRows), [supportRows]);
@@ -156,6 +156,9 @@ const StudentsTableMobileCard = memo(
             const statusLabel = isGrouped ? groupedProgressLabel : student.progress;
             const activityLabel = isGrouped ? groupedLastUpdate.dateLabel : lastUpdateDisplay.dateLabel;
             const summary = getCrewRosterSummary(primarySupport || primaryStudent);
+            const checkIn = isGrouped ? groupedNextUpdate : nextUpdateDisplay;
+            const actionLabel = checkIn.isOverdue ? "Check-in overdue" : summary.nextActionLabel;
+            const nextActionTone = checkIn.isOverdue ? "danger" : summary.nextActionTone;
 
             return (
                 <div
@@ -200,8 +203,8 @@ const StudentsTableMobileCard = memo(
                             </div>
                             <div className="rounded-xl border border-slate-100 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
                                 <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Next action</p>
-                                <p className={`mt-1 truncate text-xs font-bold ${summary.nextActionTone === "danger" ? "text-rose-600 dark:text-rose-300" : summary.nextActionTone === "warning" ? "text-amber-600 dark:text-amber-300" : "text-slate-700 dark:text-slate-200"}`}>{summary.nextActionLabel}</p>
-                                <p className="text-[10px] text-slate-500 dark:text-slate-400">{statusLabel}</p>
+                                <p className={`mt-1 truncate text-xs font-bold ${nextActionTone === "danger" ? "text-rose-600 dark:text-rose-300" : nextActionTone === "warning" ? "text-amber-600 dark:text-amber-300" : "text-slate-700 dark:text-slate-200"}`}>{actionLabel}</p>
+                                <p className="text-[10px] text-slate-500 dark:text-slate-400">{checkIn.isOverdue ? `${checkIn.dateLabel} · ${statusLabel}` : statusLabel}</p>
                             </div>
                         </div>
                         {showActions && actionButtons.length > 0 && (
@@ -304,6 +307,7 @@ const StudentsTableMobileCard = memo(
                             <div className="mt-2 grid grid-cols-2 gap-3">
                                 <StudentUpdateValue
                                     dateLabel={groupedNextUpdate.dateLabel}
+                                    isOverdue={groupedNextUpdate.isOverdue}
                                     subjectLabel={`${supportRows.length} subjects`}
                                     emptyLabel="Not scheduled"
                                     compact
@@ -353,6 +357,7 @@ const StudentsTableMobileCard = memo(
                                                     <InterventionChips interventions={ensureStudentInterventions(unit.interventions)} compact />
                                                     <StudentUpdateValue
                                                         dateLabel={nextDisplay.dateLabel}
+                                                        isOverdue={nextDisplay.isOverdue}
                                                         emptyLabel="Not scheduled"
                                                         compact
                                                     />
@@ -391,6 +396,7 @@ const StudentsTableMobileCard = memo(
                                 </div>
                                 <StudentUpdateValue
                                     dateLabel={nextUpdateDisplay.dateLabel}
+                                    isOverdue={nextUpdateDisplay.isOverdue}
                                     subjectLabel={nextUpdateDisplay.subjectLabel}
                                     emptyLabel="Not scheduled"
                                     compact
