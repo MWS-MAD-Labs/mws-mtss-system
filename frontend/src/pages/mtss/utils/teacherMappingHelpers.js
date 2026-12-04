@@ -1,5 +1,3 @@
-import { formatDate } from "./teacherCommonUtils";
-
 export const mapTierLabel = (tier) => {
     if (!tier) return "Tier 2";
     const code = tier.toString().toLowerCase();
@@ -52,11 +50,28 @@ export const formatDuration = (start, end) => {
     return `${diffWeeks} wk${diffWeeks > 1 ? "s" : ""}`;
 };
 
+const CHECK_IN_INTERVAL_DAYS = { Daily: 1, Weekly: 7, "Bi-weekly": 14 };
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 export const inferNextUpdate = (assignment) => {
-    const sourceDate = assignment?.checkIns?.slice(-1)[0]?.date || assignment?.startDate;
-    if (!sourceDate) return "Awaiting update";
-    const date = new Date(sourceDate);
-    if (Number.isNaN(date.getTime())) return "Awaiting update";
-    date.setDate(date.getDate() + 7);
+    const checkInTimes = (assignment?.checkIns || [])
+        .filter((entry) => entry?.date)
+        .map((entry) => new Date(entry.date).getTime())
+        .filter(Number.isFinite);
+    const startTime = assignment?.startDate ? new Date(assignment.startDate).getTime() : NaN;
+    const sourceTime = checkInTimes.length ? Math.max(...checkInTimes) : startTime;
+    if (!Number.isFinite(sourceTime)) return "Awaiting update";
+
+    const date = new Date(sourceTime);
+    const frequency = assignment.monitoringFrequency || assignment.monitorFrequency;
+    if (frequency === "Custom") {
+        const days = (assignment.customFrequencyDays || []).map((day) => WEEKDAYS.indexOf(day)).filter((day) => day >= 1 && day <= 5);
+        if (!days.length) return "Awaiting update";
+        const offset = Math.min(...days.map((day) => (day + 7 - date.getDay()) % 7 || 7));
+        date.setDate(date.getDate() + offset);
+    } else {
+        // Older plans without a frequency used the weekly schedule.
+        date.setDate(date.getDate() + (CHECK_IN_INTERVAL_DAYS[frequency] || 7));
+    }
     return date.toISOString();
 };

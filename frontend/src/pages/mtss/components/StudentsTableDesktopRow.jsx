@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from "react";
 import { ChevronDown, FilePenLine, TrendingUp } from "lucide-react";
 import { ensureStudentInterventions } from "../utils/interventionUtils";
 import { resolveProgressAssignmentForStudent } from "../utils/editPlanAccess";
-import { getStudentLastUpdateDisplay, getStudentNextUpdateDisplay } from "../utils/studentUpdateUtils";
+import { getGroupedStudentNextUpdateDisplay, getStudentLastUpdateDisplay, getStudentNextUpdateDisplay } from "../utils/studentUpdateUtils";
 import InterventionChips, { getAccentColor } from "./InterventionChips";
 import StudentUpdateValue from "./StudentUpdateValue";
 import { formatCrewRosterSupportLabel, getCrewRosterSummary } from "../utils/crewRosterSummary";
@@ -78,7 +78,7 @@ const StudentsTableDesktopRow = memo(
             [supportRows],
         );
         const groupedNextUpdate = useMemo(
-            () => getLatestDateLabel(supportRows, getStudentNextUpdateDisplay),
+            () => getGroupedStudentNextUpdateDisplay(supportRows),
             [supportRows],
         );
         const subjectSummary = useMemo(() => getSubjectSummary(supportRows), [supportRows]);
@@ -144,9 +144,15 @@ const StudentsTableDesktopRow = memo(
             const statusLabel = isGrouped ? groupedProgressLabel : student.progress;
             const activityLabel = isGrouped ? groupedLastUpdate.dateLabel : lastUpdateDisplay.dateLabel;
             const summary = getCrewRosterSummary(primarySupport || primaryStudent);
-            const actionTone = summary.nextActionTone === "danger"
+            const checkIn = isGrouped ? groupedNextUpdate : nextUpdateDisplay;
+            const actionLabel = checkIn.isOverdue ? "Check-in overdue" : summary.nextActionLabel;
+            const actionDetail = checkIn.isOverdue
+                ? [isGrouped && checkIn.subjectLabel, checkIn.dateLabel, statusLabel].filter(Boolean).join(" · ")
+                : statusLabel;
+            const nextActionTone = checkIn.isOverdue ? "danger" : summary.nextActionTone;
+            const actionTone = nextActionTone === "danger"
                 ? "text-rose-600 dark:text-rose-300"
-                : summary.nextActionTone === "warning"
+                : nextActionTone === "warning"
                     ? "text-amber-600 dark:text-amber-300"
                     : "text-slate-700 dark:text-slate-200";
 
@@ -187,8 +193,8 @@ const StudentsTableDesktopRow = memo(
                         <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">{summary.progressDetail}</p>
                     </td>
                     <td className="w-[17%] py-4 pr-4">
-                        <p className={`text-xs font-bold ${actionTone}`}>{summary.nextActionLabel}</p>
-                        <p className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500">{statusLabel}</p>
+                        <p className={`text-xs font-bold ${actionTone}`}>{actionLabel}</p>
+                        <p className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500">{actionDetail}</p>
                     </td>
                     <td className="w-[14%] py-4 pr-4">
                         <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -349,12 +355,14 @@ const StudentsTableDesktopRow = memo(
                     {isGrouped ? (
                         <StudentUpdateValue
                             dateLabel={groupedNextUpdate.dateLabel}
-                            subjectLabel={`${supportRows.length} subjects`}
+                            isOverdue={groupedNextUpdate.isOverdue}
+                            subjectLabel={groupedNextUpdate.isOverdue ? groupedNextUpdate.subjectLabel : `${supportRows.length} subjects`}
                             emptyLabel="Not scheduled"
                         />
                     ) : (
                         <StudentUpdateValue
                             dateLabel={nextUpdateDisplay.dateLabel}
+                            isOverdue={nextUpdateDisplay.isOverdue}
                             subjectLabel={nextUpdateDisplay.subjectLabel}
                             emptyLabel="Not scheduled"
                         />
@@ -429,6 +437,7 @@ const StudentsTableDesktopRow = memo(
                                         />
                                         <StudentUpdateValue
                                             dateLabel={nextDisplay.dateLabel}
+                                            isOverdue={nextDisplay.isOverdue}
                                             emptyLabel="Not scheduled"
                                             compact
                                         />

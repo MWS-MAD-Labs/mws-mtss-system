@@ -23,6 +23,7 @@ import {
     buildAnalyticsNarrative,
 } from "../utils/adminDashboardUtils";
 import { expandStudentsBySupportUnit } from "../utils/supportUnitUtils";
+import { inferNextUpdate } from "../utils/teacherMappingHelpers";
 import { resolveTypeKey } from "../utils/interventionNormalize";
 import useAdminDashboardSegments from "./useAdminDashboardSegments";
 
@@ -188,7 +189,7 @@ const buildAssignmentOptionsByStudent = (assignments = []) => {
             checkIns: assignment.checkIns || [],
             lastUpdateAt,
             lastUpdateSubject: focus,
-            nextUpdate: assignment.nextUpdate,
+            nextUpdate: inferNextUpdate(assignment),
             pairings: Array.isArray(assignment.pairings) ? assignment.pairings : [],
         };
 

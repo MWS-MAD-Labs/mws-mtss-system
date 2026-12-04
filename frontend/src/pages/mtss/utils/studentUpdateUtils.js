@@ -105,15 +105,26 @@ export const getStudentLastUpdateDisplay = (student = {}) => {
     };
 };
 
-export const getStudentNextUpdateDisplay = (student = {}) => {
-    const primaryAssignment = Array.isArray(student?.assignmentOptions)
-        ? student.assignmentOptions[0] || null
-        : null;
+export const getStudentNextUpdateDisplay = (student = {}, now = new Date()) => {
+    const options = Array.isArray(student.assignmentOptions) ? student.assignmentOptions : [];
+    const assignment = options.find((option) => student.assignmentId && option?.assignmentId === student.assignmentId)
+        || options[0];
+    const nextUpdate = assignment ? assignment.nextUpdate : student.nextUpdate;
+    const status = assignment?.statusKey || assignment?.status || student.statusKey || student.status;
+    const dueTime = toTimestamp(nextUpdate);
+    const today = new Date(now);
+    today.setHours(0, 0, 0, 0);
 
     return {
-        dateLabel: formatUpdateDateLabel(student?.nextUpdate, "Not scheduled"),
-        subjectLabel: resolveAssignmentSubjectLabel(primaryAssignment),
+        dateLabel: formatUpdateDateLabel(nextUpdate, "Not scheduled"),
+        subjectLabel: resolveAssignmentSubjectLabel(assignment),
+        isOverdue: status === "active" && dueTime !== null && dueTime < today.getTime(),
     };
+};
+
+export const getGroupedStudentNextUpdateDisplay = (rows = [], now = new Date()) => {
+    const displays = rows.map((row) => getStudentNextUpdateDisplay(row, now));
+    return displays.find((display) => display.isOverdue) || displays[0] || {};
 };
 
 export const formatStudentLastUpdate = (student = {}) => {
